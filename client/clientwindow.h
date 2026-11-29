@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QElapsedTimer>
+#include <QHostAddress>
 #include <QString>
 
 class QUdpSocket;
@@ -22,22 +23,27 @@ public:
     explicit ClientWindow(QWidget *parent = nullptr);
     ~ClientWindow() override;
 
-    void setActual(bool actual);
-
 private slots:
     void onTick();
     void onReadyRead();
 
 private:
+    void setActual(bool actual);
+    void resolveServerHost();
+    void reportProblem(const QString &message);
+
     Ui::ClientWindow *ui;
     QUdpSocket *m_socket = nullptr;
     QTimer *m_timer = nullptr;
     QElapsedTimer m_lastServerPacket;
 
     QString m_serverHost = QStringLiteral("127.0.0.1");
+    QHostAddress m_serverAddress;
     quint16 m_serverPort = 45454;
     int m_presenceInterval = 1000;
     int m_serverTimeoutMs = 3000;
 
+    bool m_sendErrorReported = false;
 };
+
 #endif // CLIENTWINDOW_H

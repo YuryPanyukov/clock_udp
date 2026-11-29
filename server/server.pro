@@ -7,13 +7,22 @@ TEMPLATE = app
 INCLUDEPATH += $$PWD/../common
 DEPENDPATH  += $$PWD/../common
 
-# Static lib built by common.pro lives in a per-configuration subdirectory
-# (common/debug or common/release) when CONFIG contains debug_and_release.
-CONFIG(debug, debug|release): COMMON_LIB_DIR = $$OUT_PWD/../common/debug
-else: COMMON_LIB_DIR = $$OUT_PWD/../common/release
+# --- линковка статической библиотеки common ---
+# На Windows при сборке debug_and_release библиотека лежит в
+# common/debug или common/release, на unix — прямо в common/.
+win32:CONFIG(release, debug|release): \
+    LIBS += -L$$OUT_PWD/../common/release/ -lcommon
+else:win32:CONFIG(debug, debug|release): \
+    LIBS += -L$$OUT_PWD/../common/debug/ -lcommon
+else:unix: \
+    LIBS += -L$$OUT_PWD/../common/ -lcommon
 
-LIBS += -L$$COMMON_LIB_DIR -lcommon
-PRE_TARGETDEPS += $$COMMON_LIB_DIR/$${QMAKE_PREFIX_STATICLIB}common.$${QMAKE_EXTENSION_STATICLIB}
+win32:CONFIG(release, debug|release): \
+    PRE_TARGETDEPS += $$OUT_PWD/../common/release/$${QMAKE_PREFIX_STATICLIB}common.$${QMAKE_EXTENSION_STATICLIB}
+else:win32:CONFIG(debug, debug|release): \
+    PRE_TARGETDEPS += $$OUT_PWD/../common/debug/$${QMAKE_PREFIX_STATICLIB}common.$${QMAKE_EXTENSION_STATICLIB}
+else:unix: \
+    PRE_TARGETDEPS += $$OUT_PWD/../common/$${QMAKE_PREFIX_STATICLIB}common.$${QMAKE_EXTENSION_STATICLIB}
 
 SOURCES += \
     main.cpp \

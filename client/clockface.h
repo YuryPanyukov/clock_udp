@@ -1,7 +1,6 @@
 #ifndef CLOCKFACE_H
 #define CLOCKFACE_H
 
-#pragma once
 #include <QWidget>
 #include <QTime>
 

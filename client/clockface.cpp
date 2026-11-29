@@ -33,8 +33,8 @@ void ClockFace::paintEvent(QPaintEvent *){
         painter.drawLine(start, end);
     }
 
-    // Часовая стрелка
-    const double hourDeg = (m_time.hour() % 12 + m_time.minute() / 60) * 30.0;
+    // Часовая стрелка (учитываем дробную часть часа)
+    const double hourDeg = (m_time.hour() % 12 + m_time.minute() / 60.0) * 30.0;
     painter.save();
     painter.translate(center);
     painter.rotate(hourDeg);

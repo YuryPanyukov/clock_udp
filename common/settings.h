@@ -22,9 +22,12 @@ inline bool saveProfile(const QString &fileName, const QJsonObject &obj)
     QFile f(profilePath(fileName));
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
-    f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
 
-    return true;
+    const QByteArray json = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+    if (f.write(json) != static_cast<qint64>(json.size()))
+        return false;
+
+    return f.flush();
 }
 
 inline QJsonObject loadProfile(const QString &fileName, const QJsonObject &defaults)

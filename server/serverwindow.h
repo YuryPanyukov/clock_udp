@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QHostAddress>
 #include <QElapsedTimer>
+#include <QString>
 #include <QTime>
 
 class QUdpSocket;
@@ -30,6 +31,7 @@ private:
     void updateTimeEditProgrammatic();
     void sendTimeToClient();
     void setClientSeen(bool seen);
+    void reportProblem(const QString &message);
 
     Ui::ServerWindow *ui;
     QUdpSocket *m_socket = nullptr;
@@ -40,6 +42,7 @@ private:
     quint16 m_clientPort = 0;
     bool m_hasClient  = false;
     bool m_programmaticUpdate = false;
+    bool m_sendErrorReported = false;
 
     QElapsedTimer m_lastPresence;
 

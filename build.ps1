@@ -135,7 +135,8 @@ if (-not $qtFound) {
         $cmakeExtraArgs += "-DCMAKE_PREFIX_PATH=$qtDir"
     } else {
         Write-Warning "Qt6 not found in standard paths."
-        Write-Warning "Specify it manually: .\build.ps1 -DCMAKE_PREFIX_PATH=C:\Qt\6.x.x\mingw_64"
+        Write-Warning "Install Qt 6 (MinGW kit) or configure CMake manually with"
+        Write-Warning "  cmake -S . -B build -G \"MinGW Makefiles\" -DCMAKE_PREFIX_PATH=C:\Qt\6.x.x\mingw_64"
         exit 1
     }
 }

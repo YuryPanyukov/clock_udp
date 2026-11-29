@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QButtonGroup>
 #include <QJsonObject>
+#include <QStatusBar>
 #include <QTimeEdit>
 #include <QTimer>
 #include <QUdpSocket>
@@ -60,9 +61,9 @@ ServerWindow::ServerWindow(QWidget *parent)
     // UDP сокет
     m_socket = new QUdpSocket(this);
     if (!m_socket->bind(QHostAddress::AnyIPv4, listenPort)) {
-        qWarning("Не удалось забиндить UDP-порт %u: %s",
-                 static_cast<unsigned>(listenPort),
-                 qPrintable(m_socket->errorString()));
+        reportProblem(tr("Не удалось занять UDP-порт %1: %2 — клиент не сможет подключиться")
+                      .arg(listenPort)
+                      .arg(m_socket->errorString()));
     }
     connect(m_socket, &QUdpSocket::readyRead, this, &ServerWindow::onReadyRead);
 
@@ -135,11 +136,30 @@ void ServerWindow::sendTimeToClient()
     if (!m_hasClient)
         return;
 
-    m_socket->writeDatagram(protocol::makeTimePacket(m_time),m_clientAddress, m_clientPort);
+    const qint64 written = m_socket->writeDatagram(protocol::makeTimePacket(m_time),
+                                                   m_clientAddress, m_clientPort);
+    if (written >= 0) {
+        m_sendErrorReported = false;
+        return;
+    }
+
+    if (!m_sendErrorReported) {
+        m_sendErrorReported = true;
+        reportProblem(tr("Не удалось отправить TIME на %1:%2 — %3")
+                      .arg(m_clientAddress.toString())
+                      .arg(m_clientPort)
+                      .arg(m_socket->errorString()));
+    }
 }
 
 void ServerWindow::setClientSeen(bool seen)
 {
     ui->btnYes->setChecked(seen);
     ui->btnNo ->setChecked(!seen);
+}
+
+void ServerWindow::reportProblem(const QString &message)
+{
+    qWarning("%s", qPrintable(message));
+    statusBar()->showMessage(message);
 }

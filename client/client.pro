@@ -7,7 +7,7 @@ TEMPLATE = app
 INCLUDEPATH += $$PWD/../common
 DEPENDPATH  += $$PWD/../common
 
-# --- линковка common ---
+# --- линковка статической библиотеки common ---
 win32:CONFIG(release, debug|release): \
     LIBS += -L$$OUT_PWD/../common/release/ -lcommon
 else:win32:CONFIG(debug, debug|release): \
