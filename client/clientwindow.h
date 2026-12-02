@@ -37,6 +37,9 @@ private:
     QTimer *m_timer = nullptr;
     QElapsedTimer m_lastServerPacket;
 
+    quint32 m_lastSeq = 0;
+    bool m_haveSeq = false;
+
     QString m_serverHost = QStringLiteral("127.0.0.1");
     QHostAddress m_serverAddress;
     quint16 m_serverPort = 45454;

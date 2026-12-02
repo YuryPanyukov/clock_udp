@@ -136,8 +136,10 @@ void ServerWindow::sendTimeToClient()
     if (!m_hasClient)
         return;
 
-    const qint64 written = m_socket->writeDatagram(protocol::makeTimePacket(m_time),
+    const qint64 written = m_socket->writeDatagram(protocol::makeTimePacket(m_seq, m_time),
                                                    m_clientAddress, m_clientPort);
+    m_seq++;
+
     if (written >= 0) {
         m_sendErrorReported = false;
         return;

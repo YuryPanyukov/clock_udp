@@ -150,16 +150,25 @@ void ClientWindow::onReadyRead()
             continue;
         }
 
+        // Ожидаем номер
+        quint32 seq;
         // Ожидаем время
-        QTime time;
-        if (!protocol::parseTimePacket(data, time)){
+        QTime time;        
+        if (!protocol::parseTimePacket(data, seq, time)){
             continue;
         }
 
-        ui->clockWidget->setTime(time);
         m_lastServerPacket.restart();
-
         setActual(true);
+
+        if (m_haveSeq && seq <= m_lastSeq){
+            qDebug() << "Ignor current seq: " << seq << ". By out of order.";
+            continue;
+        }
+
+        m_lastSeq = seq;
+        m_haveSeq = true;
+        ui->clockWidget->setTime(time);
     }
 }
 

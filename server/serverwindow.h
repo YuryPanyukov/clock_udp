@@ -38,6 +38,8 @@ private:
     QTimer *m_timer = nullptr;
 
     QTime m_time{12, 0};
+    quint32 m_seq = 0;
+
     QHostAddress m_clientAddress;
     quint16 m_clientPort = 0;
     bool m_hasClient  = false;
